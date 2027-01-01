@@ -52,7 +52,7 @@ function show(...kids){app.replaceChildren(...kids);scrollTo(0,0)}
 // kratka pauza da dupli dodir ne otkrije ulogu sljedeće osobe
 function guard(b){b.disabled=true;setTimeout(()=>b.disabled=false,700);return b}
 function rnd(n){const a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n}
-const thieves=()=>Math.min(Math.max(s.thieves||Math.round(s.names.length/3),1),Math.max(s.names.length-1,1));
+const thieves=()=>Math.min(Math.max(s.thieves||2,1),Math.max(s.names.length-1,1));
 
 function setup(focus){
   const n=s.names.length,t=thieves();
@@ -96,7 +96,8 @@ function reveal(){
   const L=s.roles[s.i]==='L',last=s.i===s.names.length-1;
   show(el('p',{textContent:s.names[s.i]}),
     el('div',{className:'mid'},el('div',{className:'icon',textContent:L?'🦹':'👮'}),el('p',{textContent:'Ti si'}),
-      el('div',{className:'name',textContent:L?'LOPOV':'POLICAJAC'})),
+      el('div',{className:'name',textContent:L?'LOPOV':'POLICAJAC'}),
+      el('p',{textContent:L?'Namigni policajcu i on je mrtav. Ako te pri tome vidi drugi policajac, mrtav si ti.':'Pazi ko namiguje. Ako vidiš lopova da je namignuo drugome, on je mrtav. Ako namigne tebi, mrtav si ti.'})),
     guard(btn(last?'Sakrij i završi':'Sakrij i dalje','big',()=>{s.i++;save();pass()})));
 }
 function done(){
@@ -105,7 +106,7 @@ function done(){
     if(!sure){sure=true;all.textContent='Sigurno? Svi će vidjeti uloge';return}
     results()});
   show(el('div',{className:'mid'},el('div',{className:'icon',textContent:'🚓'}),el('h1',{textContent:'Svi znaju svoju ulogu'}),
-    el('p',{textContent:'Igra može početi.'})),
+    el('p',{textContent:'Lopova: '+s.roles.filter(x=>x==='L').length+', policajaca: '+s.roles.filter(x=>x==='P').length+'. Lopovi ubijaju namigivanjem. Igra se dok jedan tim nije potpuno mrtav.'})),
     el('div',{className:'push'},guard(all),guard(btn('Nova podjela','big',deal)),btn('Promijeni igrače','alt',back)));
 }
 function results(){
