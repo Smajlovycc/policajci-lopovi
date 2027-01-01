@@ -36,6 +36,10 @@ li b{padding-right:10px;flex:none}
 .name{font-size:44px;font-weight:800;line-height:1.1;overflow-wrap:anywhere;max-width:100%}
 .icon{font-size:110px;line-height:1.1}
 .push{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+details{background:#1d2c4f;border-radius:14px;padding:0 16px;text-align:left;width:100%}
+summary{padding:15px 0;font-size:17px;font-weight:600;cursor:pointer}
+ol{padding:0 0 16px 22px;font-size:17px;line-height:1.45}
+ol li{display:list-item;background:none;padding:0 0 0 4px;min-height:0;font-size:17px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -54,6 +58,13 @@ function guard(b){b.disabled=true;setTimeout(()=>b.disabled=false,700);return b}
 function rnd(n){const a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n}
 const thieves=()=>Math.min(Math.max(s.thieves||2,1),Math.max(s.names.length-1,1));
 
+function rules(open){
+  return el('details',{open},el('summary',{textContent:'Pravila igre'}),el('ol',{},...[
+    'Lopovi ubijaju policajce tako što im namignu.',
+    'Policajac kojem je lopov namignuo sačeka 10 sekundi, pa tek onda kaže da je mrtav.',
+    'Ako neki drugi policajac vidi lopova kako namiguje, lopov je mrtav.',
+    'Igra se dok jedan tim nije potpuno mrtav.'].map(x=>el('li',{textContent:x}))));
+}
 function setup(focus){
   const n=s.names.length,t=thieves();
   const input=el('input',{placeholder:'Ime igrača',maxLength:20,autocomplete:'off',enterKeyHint:'done'});
@@ -65,7 +76,7 @@ function setup(focus){
     s.names.push(v);save();setup(true)}},input,el('button',{type:'submit',textContent:'+',ariaLabel:'Dodaj'}));
   const list=el('ul',{},...s.names.map((x,i)=>el('li',{},el('span',{textContent:x}),
     btn('✕','',()=>{s.names.splice(i,1);save();setup()},{ariaLabel:'Ukloni '+x}))));
-  const kids=[el('h1',{textContent:'Policajci i lopovi'}),form,msg,list];
+  const kids=[el('h1',{textContent:'Policajci i lopovi'}),form,msg,list,rules(false)];
   const push=el('div',{className:'push'});
   if(n>=3){
     const set=d=>{s.thieves=t+d;save();setup()};
@@ -96,8 +107,7 @@ function reveal(){
   const L=s.roles[s.i]==='L',last=s.i===s.names.length-1;
   show(el('p',{textContent:s.names[s.i]}),
     el('div',{className:'mid'},el('div',{className:'icon',textContent:L?'🦹':'👮'}),el('p',{textContent:'Ti si'}),
-      el('div',{className:'name',textContent:L?'LOPOV':'POLICAJAC'}),
-      el('p',{textContent:L?'Namigni policajcu i on je mrtav. Ako te pri tome vidi drugi policajac, mrtav si ti.':'Pazi ko namiguje. Ako vidiš lopova da je namignuo drugome, on je mrtav. Ako namigne tebi, mrtav si ti.'})),
+      el('div',{className:'name',textContent:L?'LOPOV':'POLICAJAC'})),
     guard(btn(last?'Sakrij i završi':'Sakrij i dalje','big',()=>{s.i++;save();pass()})));
 }
 function done(){
@@ -106,7 +116,7 @@ function done(){
     if(!sure){sure=true;all.textContent='Sigurno? Svi će vidjeti uloge';return}
     results()});
   show(el('div',{className:'mid'},el('div',{className:'icon',textContent:'🚓'}),el('h1',{textContent:'Svi znaju svoju ulogu'}),
-    el('p',{textContent:'Lopova: '+s.roles.filter(x=>x==='L').length+', policajaca: '+s.roles.filter(x=>x==='P').length+'. Lopovi ubijaju namigivanjem. Igra se dok jedan tim nije potpuno mrtav.'})),
+    el('p',{textContent:'Lopova: '+s.roles.filter(x=>x==='L').length+', policajaca: '+s.roles.filter(x=>x==='P').length+'.'}),rules(true)),
     el('div',{className:'push'},guard(all),guard(btn('Nova podjela','big',deal)),btn('Promijeni igrače','alt',back)));
 }
 function results(){
